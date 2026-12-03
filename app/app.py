@@ -27,3 +27,8 @@ def get_post_by_id(Id:int = Path(ge=0)):
         raise HTTPException(status_code=404,detail=f"Id :{Id} Not Found")
     else:
         return text_post.get(Id)
+
+@app.post('create_post')
+def Create_post():
+    ## Posting Mechnism
+    pass
