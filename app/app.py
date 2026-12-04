@@ -1,4 +1,5 @@
-from fastapi import FastAPI,Path, HTTPException
+from fastapi import FastAPI,Path, HTTPException,Query
+from app.schemas import CreatePost
 text_post = {
     1: "Just started setting up my FastAPI backend and testing out path parameters.",
     2: "Morning walk around campus before classes—great weather for getting stuff done.",
@@ -14,13 +15,23 @@ text_post = {
 
 app = FastAPI()
 
-
+"""
+Veiw All Posts
+"""
 
 @app.get('/posts')
-def get_all_posts():
+def get_all_posts(limit:int=Query(None)):
+    if limit:
+        return list(text_post.values())[:limit]
     return text_post
+    
+    
+    
 
 
+"""             
+See Posts By Id
+"""
 @app.get('/posts/{Id}')
 def get_post_by_id(Id:int = Path(ge=0)):
     if Id not in text_post:
@@ -28,7 +39,17 @@ def get_post_by_id(Id:int = Path(ge=0)):
     else:
         return text_post.get(Id)
 
-@app.post('create_post')
-def Create_post():
-    ## Posting Mechnism
-    pass
+
+
+
+"""
+Create Posts And Validate via (Pydantic Model In Schemas) 
+"""
+@app.post('/create_post',status_code=201,description=" Data Created Sucessfuly")
+def Create_post(post:CreatePost) -> CreatePost:
+    text_post[max(text_post.keys())+1] = {"title":post.title, "body":post.body}
+    return text_post.get(max(text_post.keys()))
+
+
+
+
